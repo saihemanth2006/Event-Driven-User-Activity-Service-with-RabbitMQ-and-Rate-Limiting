@@ -1,0 +1,227 @@
+{
+  "info": {
+    "name": "Activity Tracking API",
+    "description": "Event-Driven User Activity Service API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Activities",
+      "item": [
+        {
+          "name": "Create Activity - User Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 202', function () {",
+                  "    pm.response.to.have.status(202);",
+                  "});",
+                  "",
+                  "pm.test('Response includes eventId', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('eventId');",
+                  "});",
+                  "",
+                  "pm.test('Response includes timestamp', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('timestamp');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"userId\": \"a1b2c3d4-e5f6-7890-1234-567890abcdef\", \"eventType\": \"user_login\", \"timestamp\": \"2023-10-27T10:00:00Z\", \"payload\": {\"ipAddress\": \"192.168.1.1\", \"device\": \"desktop\", \"browser\": \"Chrome\"}}"
+            },
+            "url": {
+              "raw": "http://localhost:3000/api/v1/activities",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3000",
+              "path": ["api", "v1", "activities"]
+            }
+          }
+        },
+        {
+          "name": "Create Activity - API Call",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"userId\": \"b2c3d4e5-f6g7-8901-2345-67890abcdefg\", \"eventType\": \"api_call\", \"timestamp\": \"2023-10-27T10:31:00Z\", \"payload\": {\"endpoint\": \"/api/users\", \"method\": \"GET\", \"statusCode\": 200, \"responseTime\": 45}}"
+            },
+            "url": {
+              "raw": "http://localhost:3000/api/v1/activities",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3000",
+              "path": ["api", "v1", "activities"]
+            }
+          }
+        },
+        {
+          "name": "Create Activity - Purchase",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"userId\": \"c3d4e5f6-7890-1234-5678-90abcdefghi\", \"eventType\": \"purchase\", \"timestamp\": \"2023-10-27T10:32:00Z\", \"payload\": {\"orderId\": \"ORDER-12345\", \"amount\": 99.99, \"currency\": \"USD\", \"items\": [{\"productId\": \"PROD-001\", \"quantity\": 2, \"price\": 49.99}]}}"
+            },
+            "url": {
+              "raw": "http://localhost:3000/api/v1/activities",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3000",
+              "path": ["api", "v1", "activities"]
+            }
+          }
+        },
+        {
+          "name": "Invalid Request - Missing userId",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 400', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test('Error message is present', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.error).to.equal('Bad Request');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"eventType\": \"user_login\", \"timestamp\": \"2023-10-27T10:00:00Z\", \"payload\": {}}"
+            },
+            "url": {
+              "raw": "http://localhost:3000/api/v1/activities",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3000",
+              "path": ["api", "v1", "activities"]
+            }
+          }
+        },
+        {
+          "name": "Invalid Request - Invalid UUID",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"userId\": \"not-a-uuid\", \"eventType\": \"user_login\", \"timestamp\": \"2023-10-27T10:00:00Z\", \"payload\": {}}"
+            },
+            "url": {
+              "raw": "http://localhost:3000/api/v1/activities",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3000",
+              "path": ["api", "v1", "activities"]
+            }
+          }
+        },
+        {
+          "name": "Invalid Request - Invalid Timestamp",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"userId\": \"a1b2c3d4-e5f6-7890-1234-567890abcdef\", \"eventType\": \"user_login\", \"timestamp\": \"not-a-date\", \"payload\": {}}"
+            },
+            "url": {
+              "raw": "http://localhost:3000/api/v1/activities",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3000",
+              "path": ["api", "v1", "activities"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Health Check",
+      "item": [
+        {
+          "name": "Get Health Status",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response has status field', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.status).to.equal('healthy');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:3000/health",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3000",
+              "path": ["health"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
